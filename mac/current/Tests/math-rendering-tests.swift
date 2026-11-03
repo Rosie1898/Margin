@@ -9,6 +9,7 @@ private func check(_ condition: Bool, _ message: String) throws {
 
 @main
 struct MathRenderingTests {
+    @MainActor static var timings = ""
     @MainActor static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
@@ -23,7 +24,7 @@ struct MathRenderingTests {
         Task { @MainActor in
             do {
                 try await run()
-                finish("PASS offline math: all delimiters, malformed display brackets, Markdown, code/currency preservation, untrusted HTML/links/LaTeX, local fonts, automatic height and horizontal formula overflow", status: 0)
+                finish("PASS offline math: formulas, Markdown safety, local fonts, sizing, reply reuse, latest-content delivery, process recovery and bounded timeout. \(timings)", status: 0)
             } catch { finish("FAIL offline math: \(error)", status: 1) }
         }
         app.run()
@@ -143,7 +144,111 @@ struct MathRenderingTests {
         try check(measuredHeight < longHeight && measuredHeight > 10, "Reply height must shrink when content collapses")
         let overflow = try await web.evaluateJavaScript("getComputedStyle(document.documentElement).overflowY") as? String
         try check(overflow == "hidden", "Web document must not create a second vertical scrollbar")
+        coordinator.dispose()
+        try await checkLifecycle(window: window)
         stage("all checks passed")
         withExtendedLifetime(coordinator) {}
+    }
+
+    @MainActor static func checkLifecycle(window: NSWindow) async throws {
+        MathMessageCoordinator.clearCache()
+        defer { MathMessageCoordinator.clearCache() }
+        var ready: String?
+        var height: CGFloat = 0
+        var deliveries: [String] = []
+        let coordinator = MathMessageCoordinator(timeoutInterval: 2, onReady: {
+            ready = $0
+            if let text = $0 { deliveries.append(text) }
+        }, onHeight: { height = $0 })
+        let web = coordinator.makeWebView()
+        defer { coordinator.dispose() }
+        window.contentView = web
+
+        func waitFor(_ label: String, _ predicate: () -> Bool) async throws {
+            for _ in 0..<300 {
+                if predicate() { return }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            throw MathFailure(description: "Timed out waiting for \(label)")
+        }
+        let first = "Saved reply with \\(x_i^2\\). " + String(repeating: "Readable history. ", count: 50)
+        stage("checking native readiness and cold rendering")
+        let coldStart = Date()
+        coordinator.update(text: first, fontSize: 13, textColor: .black)
+        try check(ready == nil, "A cold renderer must leave the native text visible")
+        try await waitFor("cold reply") { ready == first }
+        let coldDuration = Date().timeIntervalSince(coldStart)
+        try check(height > 100, "Ready content must already have its measured height")
+
+        stage("checking rapid updates and style reuse")
+        // Delay completion so a newer reply arrives while an older render is running.
+        _ = try await web.evaluateJavaScript("window.savedRender = MarginMath.render; MarginMath.render = (...args) => new Promise(resolve => setTimeout(() => resolve(savedRender(...args)), 80)); true")
+        coordinator.update(text: "Obsolete reply", fontSize: 13, textColor: .black)
+        let latest = #"Latest reply with \(\alpha+\beta\)."#
+        coordinator.update(text: latest, fontSize: 13, textColor: .black)
+        try await waitFor("latest reply") { ready == latest }
+        try check(!deliveries.contains("Obsolete reply"), "An outdated completion must never replace the current reply")
+        _ = try await web.evaluateJavaScript("MarginMath.render = savedRender; window.savedNode = document.querySelector('#message').firstChild; true")
+        coordinator.update(text: latest, fontSize: 17, textColor: .black)
+        try await Task.sleep(for: .milliseconds(100))
+        let reusedDOM = try await web.evaluateJavaScript("savedNode === document.querySelector('#message').firstChild && getComputedStyle(document.body).fontSize === '17px'") as? Bool
+        try check(reusedDOM == true, "Changing text size must reuse the parsed reply")
+
+        stage("checking detached view reuse and independent windows")
+        window.contentView = nil
+        coordinator.recycle()
+        let previousDeliveries = deliveries.count
+        var warmReady: String?
+        var warmEvents: [String?] = []
+        let warm = MathMessageCoordinator.acquire(text: latest, onReady: {
+            warmReady = $0; warmEvents.append($0)
+        }, onHeight: { height = $0 })
+        let warmWeb = warm.makeWebView()
+        try check(warmWeb === web, "Reopening a recent reply must reuse its loaded view")
+        let other = MathMessageCoordinator.acquire(text: latest, onReady: { _ in }, onHeight: { _ in })
+        try check(other !== warm, "Active windows must never share a renderer")
+        other.dispose()
+        window.contentView = warmWeb
+        let warmStart = Date()
+        warm.update(text: latest, fontSize: 17, textColor: .black)
+        try await waitFor("reopened reply") { warmReady == latest }
+        let warmDuration = Date().timeIntervalSince(warmStart)
+        try check(deliveries.count == previousDeliveries, "Reusing a view must disconnect its old presentation callbacks")
+        let keptDOM = try await warmWeb.evaluateJavaScript("savedNode === document.querySelector('#message').firstChild") as? Bool
+        try check(keptDOM == true, "Reopening must preserve the already rendered formulas")
+
+        stage("checking WebKit process recovery")
+        warmEvents.removeAll()
+        warm.webViewWebContentProcessDidTerminate(warmWeb)
+        // Observe transitions even when a local reload finishes between polls.
+        try await waitFor("native fallback after termination") { warmEvents.contains(where: { $0 == nil }) }
+        try await waitFor("recovered reply") { warmReady == latest }
+        let recoveredText = try await warmWeb.evaluateJavaScript("document.querySelector('#message').textContent") as? String ?? ""
+        try check(recoveredText.contains("Latest reply"), "Recovery must restore the current content")
+
+        stage("checking a stalled JavaScript completion")
+        _ = try await warmWeb.evaluateJavaScript("MarginMath.render = () => new Promise(() => {}); true")
+        let afterStall = "Saved text remains available during a renderer timeout."
+        warm.update(text: afterStall, fontSize: 17, textColor: .black)
+        try await waitFor("native fallback during timeout") { warmReady == nil }
+        try await waitFor("automatic timeout recovery") { warmReady == afterStall }
+        window.contentView = nil
+        warm.recycle()
+        warm.webViewWebContentProcessDidTerminate(warmWeb)
+        let replacement = MathMessageCoordinator.acquire(text: afterStall, onReady: { _ in }, onHeight: { _ in })
+        try check(replacement !== warm, "A terminated idle process must be removed from the cache")
+        replacement.dispose()
+
+        stage("checking unavailable renderer resources")
+        var missingReady: String?
+        let missing = MathMessageCoordinator(resources: Bundle.main.bundleURL.appendingPathComponent("missing-renderer"),
+                                             timeoutInterval: 0.1, onReady: { missingReady = $0 }, onHeight: { _ in })
+        let missingWeb = missing.makeWebView()
+        defer { missing.dispose() }
+        window.contentView = missingWeb
+        missing.update(text: "Still readable without WebKit resources.", fontSize: 13, textColor: .black)
+        try await Task.sleep(for: .milliseconds(500))
+        try check(missingReady == nil && !missingWeb.isLoading, "Permanent failure must keep the native fallback without endless reloads")
+        timings = String(format: "Cold %.3fs, reused %.3fs", coldDuration, warmDuration)
     }
 }

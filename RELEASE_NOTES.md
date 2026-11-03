@@ -1,23 +1,29 @@
-# Margin for Mac 0.5.3 and Windows 0.5.2
+# Margin for macOS 0.5.5
 
-This release publishes the current Mac and Windows applications together.
+This update improves AI discussion loading and includes the Chinese input fix from 0.5.4.
 
-- Both apps include OCR language selection, seven interface themes, and system sans-serif text.
-- Settings now includes Personalization. Instructions are saved locally and included with every question and follow-up. Edits apply to the next request, including in existing conversations.
-- On Mac, the ChatGPT Keychain item name follows the system language. Existing items are renamed after authorized access.
+- Saved reply text appears while Markdown and formulas load. Recent reply views are reused, and stalled rendering retries once while the text stays readable.
+- Changing text size or color preserves the parsed reply. Older rendering results cannot replace newer content during rapid updates.
+- The question box preserves active Chinese input when the interface refreshes.
 
-Download `Margin-0.5.3-macOS-arm64.zip` for macOS 14 or later on Apple Silicon. Unzip it and move `Margin.app` into Applications. Download `Margin-0.5.2-Windows-x64-Setup.exe` for Windows 10 or 11 on x64. Both downloads include their runtime. `SHA256SUMS.txt` contains the file checksums.
+Download [Margin-0.5.5-macOS-arm64.zip](https://github.com/Rosie1898/Margin/releases/download/v0.5.5/Margin-0.5.5-macOS-arm64.zip) for macOS 14 or later on Apple Silicon. Unzip it and move `Margin.app` into Applications. Node.js is included. The build number is 17, and `SHA256SUMS.txt` contains the archive checksum.
 
-The Mac build is ad-hoc signed and has not been notarized. The Windows installer has no purchased code-signing certificate. User data stays in the existing platform data directory.
+The app is ad-hoc signed and has not been notarized. Reading records and conversations use the existing local data directory.
 
-Release checks passed for all 36 Mac backend tests, nine native suites, and three local installer tests. The Windows suite passed 79 tests on Mac, with four Windows-only checks skipped. The saved Windows 0.5.2 validation records report 83 passing tests and 11 installed-app UI checks. All 87 Windows runtime source and asset files match the packaged application, and the installer matches its recorded SHA-256. These checks use simulated account responses and do not verify live ChatGPT sign-in or model replies.
+Checks passed for Markdown and formulas, reply reuse and recovery, and Chinese input. Installed-app checks covered saved discussions, multiple turns, and expanded formula replies. The installed signature and all 82 bundle files matched the verified build.
 
-本次同时发布当前 Mac 0.5.3 和 Windows 0.5.2。
+[Windows 0.5.2 remains available from the previous release.](https://github.com/Rosie1898/Margin/releases/tag/v0.5.3)
 
-- 两端均支持 OCR 语言选择、七种界面主题和系统无衬线字体。
-- 设置新增“个性化”。指令保存在本机，每次提问与追问都会附带，修改从下一次请求起生效，已有讨论同样适用。
-- Mac 的 ChatGPT 钥匙串条目名称跟随系统语言，已有条目在授权访问后更新名称。
+本次更新改善 AI 讨论加载，并包含 0.5.4 的中文输入修复。
 
-Mac 请选择 `Margin-0.5.3-macOS-arm64.zip`，要求 macOS 14 或更新版本与 Apple Silicon。解压后将 `Margin.app` 放入“应用程序”。Windows 请选择 `Margin-0.5.2-Windows-x64-Setup.exe`，适用于 Windows 10/11 x64。两端均包含运行时，文件校验值见 `SHA256SUMS.txt`。
+- Markdown 和公式加载时先显示已保存的回复文字。最近打开的回复视图会复用，排版卡住时自动重试一次，期间仍可阅读文字。
+- 调整字号或颜色时保留已解析的回复。快速更新时，旧排版结果不会覆盖新内容。
+- 界面刷新时保留提问框中正在选词的中文输入。
 
-Mac 采用 ad-hoc 签名，尚未进行 Apple 公证；Windows 安装包没有购买的代码签名证书。用户数据沿用原有平台资料目录。测试使用模拟账号响应，真实 ChatGPT 登录和模型回复尚未验证。
+下载 [Margin-0.5.5-macOS-arm64.zip](https://github.com/Rosie1898/Margin/releases/download/v0.5.5/Margin-0.5.5-macOS-arm64.zip)，要求 macOS 14 或更新版本与 Apple Silicon。解压后将 `Margin.app` 放入“应用程序”。安装包包含 Node.js，构建号为 17，压缩包校验值见 `SHA256SUMS.txt`。
+
+应用采用 ad-hoc 签名，尚未进行 Apple 公证。阅读记录和讨论沿用现有本地资料目录。
+
+Markdown 与公式、回复复用与异常恢复、中文输入检查均已通过。已在安装后的应用中检查历史讨论、多轮问答和长公式回复。安装签名及全部 82 个应用文件均已校验。
+
+[Windows 0.5.2 可继续从上次发布页面下载。](https://github.com/Rosie1898/Margin/releases/tag/v0.5.3)

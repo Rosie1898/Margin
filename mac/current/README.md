@@ -2,7 +2,15 @@
 
 [English](#english) | [简体中文](#简体中文)
 
-**v0.5.3 · macOS 14+ · Apple Silicon**
+**v0.5.5 · macOS 14+ · Apple Silicon**
+
+Version 0.5.5 shows saved reply text while formatting loads, reuses recent reply views, and recovers from stalled rendering.
+
+0.5.5 在排版加载时先显示已保存的回复文字，复用最近的回复视图，并在排版卡住时自动尝试恢复。
+
+Version 0.5.4 fixes Chinese input being interrupted by interface refreshes in the question box.
+
+0.5.4 修复提问框中的中文输入被界面刷新打断的问题。
 
 Version 0.5.3 includes OCR language selection, seven themes, and system sans-serif text. Settings > Personalization saves custom instructions and includes them with every question and follow-up. The ChatGPT Keychain item name follows the system language after authorized access.
 
@@ -28,7 +36,7 @@ Version 0.5.3 includes OCR language selection, seven themes, and system sans-ser
 
 A local PDF reader for macOS that keeps highlights, notes, and AI conversations beside the passages they refer to.
 
-[Download Margin 0.5.3](https://github.com/Rosie1898/Margin/releases/download/v0.5.3/Margin-0.5.3-macOS-arm64.zip) · [Release notes](https://github.com/Rosie1898/Margin/releases/tag/v0.5.3)
+[Download Margin 0.5.5](https://github.com/Rosie1898/Margin/releases/download/v0.5.5/Margin-0.5.5-macOS-arm64.zip) · [Release notes](https://github.com/Rosie1898/Margin/releases/tag/v0.5.5)
 
 ### Features
 
@@ -136,7 +144,7 @@ During development, set `LEAF_DATA_DIR` to a separate absolute path to keep test
 
 一个面向 macOS 的本地 PDF 阅读器，把高亮、评论和 AI 讨论留在原文旁边。
 
-[下载 Margin 0.5.3](https://github.com/Rosie1898/Margin/releases/download/v0.5.3/Margin-0.5.3-macOS-arm64.zip) · [发布说明](https://github.com/Rosie1898/Margin/releases/tag/v0.5.3)
+[下载 Margin 0.5.5](https://github.com/Rosie1898/Margin/releases/download/v0.5.5/Margin-0.5.5-macOS-arm64.zip) · [发布说明](https://github.com/Rosie1898/Margin/releases/tag/v0.5.5)
 
 ### 功能
 

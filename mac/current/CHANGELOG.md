@@ -1,5 +1,17 @@
 # Margin Changelog
 
+## 0.5.5
+
+Saved replies stay readable while Markdown and formulas load. Recent reply views are reused, and appearance changes preserve existing formula layout. Failed or stalled rendering retries once while keeping the reply text visible.
+
+修复 AI 讨论加载时长时间空白的问题。排版完成前先显示可读文字，复用最近打开的回复视图，调整字号和颜色时保留已有排版。排版失败或卡住时自动重试一次，期间仍可阅读回复。
+
+## 0.5.4
+
+Fixed Chinese input in the question box. Interface refreshes now preserve active input-method composition until the text is confirmed.
+
+修复提问框偶尔无法输入中文的问题。界面刷新时保留正在选词的输入法状态，确认后再同步文字。
+
 ## 0.5.3 / Windows 0.5.2
 
 OCR language selection, themes, and personalization are now available in both applications. Mac Keychain labels follow the system language.

@@ -52,9 +52,10 @@ compile_check chat-lifecycle "$MODELS" "$CHAT" "$KEYCHAIN"
 compile_check keychain-tests "$MODELS" "$KEYCHAIN"
 compile_check localization-tests "$MODELS" "$CHAT" "$KEYCHAIN" "$STRINGS" "$PROJECT_ROOT/Sources/ReaderStore.swift" "$PROJECT_ROOT/Sources/ReaderOCR.swift" "$PROJECT_ROOT/Sources/LocalOCR.swift" "$PROJECT_ROOT/Sources/SampleDocument.swift"
 compile_check split-persistence-tests "$MODELS" "$CHAT" "$KEYCHAIN" "$STRINGS" "$PROJECT_ROOT/Sources/ReaderStore.swift" "$PROJECT_ROOT/Sources/ReaderOCR.swift" "$PROJECT_ROOT/Sources/LocalOCR.swift" "$PROJECT_ROOT/Sources/SampleDocument.swift" "$PROJECT_ROOT/Sources/ReaderSplitView.swift"
+compile_check question-input-tests "$MODELS" "$PROJECT_ROOT/Sources/ReaderSplitView.swift" "$PROJECT_ROOT/Sources/QuestionTextEditor.swift"
 compile_check outline-tests "$MODELS" "$PROJECT_ROOT/Sources/LibraryOutline.swift"
 compile_check sample-navigation-tests "$MODELS" "$CHAT" "$KEYCHAIN" "$STRINGS" "$PROJECT_ROOT/Sources/ReaderStore.swift" "$PROJECT_ROOT/Sources/ReaderOCR.swift" "$PROJECT_ROOT/Sources/LocalOCR.swift" "$PROJECT_ROOT/Sources/SampleDocument.swift"
-echo 'Compiled 9 native checks.'
+echo 'Compiled 10 native checks.'
 
 run_check() {
   local name="$1"
@@ -75,7 +76,8 @@ run_check chat-lifecycle
 run_check keychain-tests
 run_check localization-tests
 run_check split-persistence-tests
+run_check question-input-tests
 run_check outline-tests
 run_check sample-navigation-tests
-printf '{"status":"passed","checks":["context-tests","store-tests","canvas-tests","chat-lifecycle","keychain-tests","localization-tests","split-persistence-tests","outline-tests","sample-navigation-tests"],"externalAPICalls":0}\n' >"$TEST_RUN/result.json"
+printf '{"status":"passed","checks":["context-tests","store-tests","canvas-tests","chat-lifecycle","keychain-tests","localization-tests","split-persistence-tests","question-input-tests","outline-tests","sample-navigation-tests"],"externalAPICalls":0}\n' >"$TEST_RUN/result.json"
 printf 'Native checks passed. Results: %s\n' "$TEST_RUN"

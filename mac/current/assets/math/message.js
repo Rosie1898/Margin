@@ -92,6 +92,7 @@
   });
 
   let lastHeight = 0;
+  let lastText;
   function reportHeight() {
     const height = Math.ceil(article.getBoundingClientRect().height);
     if (Math.abs(height-lastHeight) >= 1) {
@@ -106,23 +107,28 @@
     render(text, fontSize, color) {
       document.body.style.fontSize = `${Math.max(9, Math.min(36, Number(fontSize) || 13))}px`;
       document.body.style.color = /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#294039';
-      let html;
-      try { html = parser.parse(String(text)); }
-      catch (_) { html = `<p>${escapeHTML(text).replace(/\n/g,'<br>')}</p>`; }
-      article.innerHTML = DOMPurify.sanitize(html, {
-        USE_PROFILES: {html:true, svg:true, mathMl:true},
-        FORBID_TAGS: ['style','script','iframe','form','input','button','textarea','video','audio','img','object','embed'],
-        FORBID_ATTR: ['id','name','src','srcset'],
-        ALLOW_DATA_ATTR: false
-      });
-      for (const table of article.querySelectorAll('table')) {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'table-scroll';
-        table.replaceWith(wrapper); wrapper.append(table);
+      text = String(text);
+      // Reattaching a reply or changing its style does not reparse its formulas.
+      if (text !== lastText) {
+        let html;
+        try { html = parser.parse(text); }
+        catch (_) { html = `<p>${escapeHTML(text).replace(/\n/g,'<br>')}</p>`; }
+        article.innerHTML = DOMPurify.sanitize(html, {
+          USE_PROFILES: {html:true, svg:true, mathMl:true},
+          FORBID_TAGS: ['style','script','iframe','form','input','button','textarea','video','audio','img','object','embed'],
+          FORBID_ATTR: ['id','name','src','srcset'],
+          ALLOW_DATA_ATTR: false
+        });
+        for (const table of article.querySelectorAll('table')) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'table-scroll';
+          table.replaceWith(wrapper); wrapper.append(table);
+        }
+        lastText = text;
       }
       requestAnimationFrame(reportHeight);
       document.fonts.ready.then(reportHeight);
-      return true;
+      return Math.ceil(article.getBoundingClientRect().height);
     }
   };
 })();

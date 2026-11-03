@@ -6,10 +6,10 @@ A local PDF reader for macOS and Windows. Keep your notes and AI conversations b
 
 | Platform / 平台 | Version / 版本 | Download / 下载 | Guide / 说明 |
 | --- | --- | --- | --- |
-| macOS 14+, Apple Silicon | 0.5.3 | [macOS ZIP](https://github.com/Rosie1898/Margin/releases/download/v0.5.3/Margin-0.5.3-macOS-arm64.zip) | [English / 中文](mac/current/README.md) |
+| macOS 14+, Apple Silicon | 0.5.5 | [macOS ZIP](https://github.com/Rosie1898/Margin/releases/download/v0.5.5/Margin-0.5.5-macOS-arm64.zip) | [English / 中文](mac/current/README.md) |
 | Windows 10/11, x64 | 0.5.2 | [Windows installer](https://github.com/Rosie1898/Margin/releases/download/v0.5.3/Margin-0.5.2-Windows-x64-Setup.exe) | [使用与构建说明](win/README.md) |
 
-[Release notes / 发布说明](RELEASE_NOTES.md) · [GitHub Release](https://github.com/Rosie1898/Margin/releases/tag/v0.5.3)
+[Release notes / 发布说明](RELEASE_NOTES.md) · [GitHub Release](https://github.com/Rosie1898/Margin/releases/tag/v0.5.5)
 
 The macOS build uses an ad-hoc signature and is not notarized. The Windows installer has no purchased code-signing certificate. Follow the platform guide for first-launch instructions.
 
